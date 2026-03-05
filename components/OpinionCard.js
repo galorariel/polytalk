@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { View, Dimensions, StyleSheet, Pressable } from "react-native";
-import { Text, useTheme } from "react-native-paper";
+import { Text, Button, useTheme } from "react-native-paper";
 import { supabase } from "../lib/supabase";
+import OpposeModal from "./OpposeModal";
 
 const { height: SCREEN_HEIGHT } = Dimensions.get("window");
 
@@ -9,6 +10,7 @@ export default function OpinionCard({ pair }) {
   const theme = useTheme();
   const [picked, setPicked] = useState(null);
   const [counts, setCounts] = useState({ a: 0, b: 0 });
+  const [opposeTarget, setOpposeTarget] = useState(null);
 
   const handlePick = async (opinionId) => {
     if (picked) return;
@@ -55,35 +57,46 @@ export default function OpinionCard({ pair }) {
         Pick a side
       </Text>
 
-      <Pressable
-        onPress={() => handlePick(pair.opinion_a.id)}
-        style={[
-          styles.opinionBox,
-          {
-            backgroundColor: theme.colors.surface,
-            borderColor:
-              picked === pair.opinion_a.id
-                ? theme.colors.primary
-                : theme.colors.surfaceVariant,
-            borderWidth: picked === pair.opinion_a.id ? 2 : 1,
-          },
-        ]}
-      >
-        <Text
-          variant="titleMedium"
-          style={[styles.opinionText, { color: theme.colors.onSurface }]}
+      <View style={styles.opinionWrapper}>
+        <Pressable
+          onPress={() => handlePick(pair.opinion_a.id)}
+          style={[
+            styles.opinionBox,
+            {
+              backgroundColor: theme.colors.surface,
+              borderColor:
+                picked === pair.opinion_a.id
+                  ? theme.colors.primary
+                  : theme.colors.surfaceVariant,
+              borderWidth: picked === pair.opinion_a.id ? 2 : 1,
+            },
+          ]}
         >
-          {pair.opinion_a.text}
-        </Text>
-        {picked && (
           <Text
-            variant="headlineMedium"
-            style={[styles.percentage, { color: theme.colors.primary }]}
+            variant="titleMedium"
+            style={[styles.opinionText, { color: theme.colors.onSurface }]}
           >
-            {pctA}%
+            {pair.opinion_a.text}
           </Text>
-        )}
-      </Pressable>
+          {picked && (
+            <Text
+              variant="headlineMedium"
+              style={[styles.percentage, { color: theme.colors.primary }]}
+            >
+              {pctA}%
+            </Text>
+          )}
+        </Pressable>
+        <Button
+          mode="text"
+          compact
+          onPress={() => setOpposeTarget(pair.opinion_a)}
+          labelStyle={styles.opposeLabel}
+          textColor={theme.colors.onSurfaceVariant}
+        >
+          Oppose
+        </Button>
+      </View>
 
       <Text
         variant="titleLarge"
@@ -92,35 +105,52 @@ export default function OpinionCard({ pair }) {
         VS
       </Text>
 
-      <Pressable
-        onPress={() => handlePick(pair.opinion_b.id)}
-        style={[
-          styles.opinionBox,
-          {
-            backgroundColor: theme.colors.surface,
-            borderColor:
-              picked === pair.opinion_b.id
-                ? theme.colors.secondary
-                : theme.colors.surfaceVariant,
-            borderWidth: picked === pair.opinion_b.id ? 2 : 1,
-          },
-        ]}
-      >
-        <Text
-          variant="titleMedium"
-          style={[styles.opinionText, { color: theme.colors.onSurface }]}
+      <View style={styles.opinionWrapper}>
+        <Pressable
+          onPress={() => handlePick(pair.opinion_b.id)}
+          style={[
+            styles.opinionBox,
+            {
+              backgroundColor: theme.colors.surface,
+              borderColor:
+                picked === pair.opinion_b.id
+                  ? theme.colors.secondary
+                  : theme.colors.surfaceVariant,
+              borderWidth: picked === pair.opinion_b.id ? 2 : 1,
+            },
+          ]}
         >
-          {pair.opinion_b.text}
-        </Text>
-        {picked && (
           <Text
-            variant="headlineMedium"
-            style={[styles.percentage, { color: theme.colors.secondary }]}
+            variant="titleMedium"
+            style={[styles.opinionText, { color: theme.colors.onSurface }]}
           >
-            {pctB}%
+            {pair.opinion_b.text}
           </Text>
-        )}
-      </Pressable>
+          {picked && (
+            <Text
+              variant="headlineMedium"
+              style={[styles.percentage, { color: theme.colors.secondary }]}
+            >
+              {pctB}%
+            </Text>
+          )}
+        </Pressable>
+        <Button
+          mode="text"
+          compact
+          onPress={() => setOpposeTarget(pair.opinion_b)}
+          labelStyle={styles.opposeLabel}
+          textColor={theme.colors.onSurfaceVariant}
+        >
+          Oppose
+        </Button>
+      </View>
+
+      <OpposeModal
+        visible={!!opposeTarget}
+        onDismiss={() => setOpposeTarget(null)}
+        opposingOpinion={opposeTarget}
+      />
     </View>
   );
 }
@@ -131,12 +161,16 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
     paddingHorizontal: 24,
-    gap: 16,
+    gap: 12,
   },
   vsLabel: {
     textTransform: "uppercase",
     letterSpacing: 2,
-    marginBottom: 8,
+    marginBottom: 4,
+  },
+  opinionWrapper: {
+    width: "100%",
+    alignItems: "center",
   },
   opinionBox: {
     width: "100%",
@@ -153,6 +187,11 @@ const styles = StyleSheet.create({
   percentage: {
     marginTop: 12,
     fontWeight: "bold",
+  },
+  opposeLabel: {
+    fontSize: 12,
+    textTransform: "uppercase",
+    letterSpacing: 1,
   },
   vs: {
     fontWeight: "bold",
