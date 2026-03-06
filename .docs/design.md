@@ -38,9 +38,13 @@ A TikTok-style mobile app where users scroll through pairs of opposing opinions,
 - Low % = independent thinker
 
 ### Map View (Phase 5)
-- City-level geographic distribution of votes per pair
-- Uses device location (with permission) when voting
-- PostGIS for geo aggregation queries
+- Geographic distribution of votes per pair shown on an interactive map
+- Uses `expo-location` with lazy foreground permission request (on first vote)
+- Each vote stores lat/lng in Supabase (graceful fallback if permission denied)
+- After voting on a pair, a "Map" button navigates to a full-screen map
+- Two display modes toggled by the user:
+  - **Pins:** clustered markers colored by opinion (purple = A, teal = B) with legend
+  - **Heatmap:** gradient overlay showing vote density
 
 ## Database Schema
 

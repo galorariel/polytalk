@@ -1,8 +1,10 @@
 import { useState } from "react";
 import { View, Dimensions, StyleSheet, Pressable } from "react-native";
 import { Text, Button, useTheme } from "react-native-paper";
+import { useRouter } from "expo-router";
 import { supabase } from "../lib/supabase";
 import { recordPick } from "../lib/biasStorage";
+import { getLocation } from "../lib/location";
 import OpposeModal from "./OpposeModal";
 import ExplainModal from "./ExplainModal";
 
@@ -10,6 +12,7 @@ const { height: SCREEN_HEIGHT } = Dimensions.get("window");
 
 export default function OpinionCard({ pair }) {
   const theme = useTheme();
+  const router = useRouter();
   const [picked, setPicked] = useState(null);
   const [counts, setCounts] = useState({ a: 0, b: 0 });
   const [opposeTarget, setOpposeTarget] = useState(null);
@@ -19,10 +22,14 @@ export default function OpinionCard({ pair }) {
     if (picked) return;
     setPicked(opinionId);
 
+    // Get location (lazy permission request on first vote)
+    const loc = await getLocation();
+
     // Record vote
     await supabase.from("votes").insert({
       pair_id: pair.id,
       picked_opinion_id: opinionId,
+      ...(loc && { lat: loc.lat, lng: loc.lng }),
     });
 
     // Fetch updated counts
@@ -175,6 +182,24 @@ export default function OpinionCard({ pair }) {
           </Button>
         </View>
       </View>
+
+      {picked && (
+        <Button
+          mode="text"
+          compact
+          icon="map-marker"
+          onPress={() =>
+            router.push({
+              pathname: "/map",
+              params: { pairId: pair.id, opinionAId: pair.opinion_a.id },
+            })
+          }
+          labelStyle={styles.actionLabel}
+          textColor={theme.colors.onSurfaceVariant}
+        >
+          Map
+        </Button>
+      )}
 
       <OpposeModal
         visible={!!opposeTarget}
