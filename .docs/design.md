@@ -21,8 +21,14 @@ A TikTok-style mobile app where users scroll through pairs of opposing opinions,
 
 ### Oppose Button
 - Under each opinion, an "Oppose" button lets the user write a counter-opinion
+- Optionally, the user can also add an explanation for their new opinion
 - Submitting creates a new pair: the existing opinion + the new one
 - New pairs enter the global feed for all users
+
+### Explanations
+- Each opinion can have an optional explanation, submitted by the opinion's creator
+- "Explain" button under each opinion reveals the explanation (or "No explanation")
+- Explanations are immutable — set once at creation, cannot be added later
 
 ### Bias Rating (Local)
 - Tracked on-device (no auth)
@@ -39,11 +45,12 @@ A TikTok-style mobile app where users scroll through pairs of opposing opinions,
 ## Database Schema
 
 ### `opinions`
-| Column       | Type      | Description          |
-|-------------|-----------|----------------------|
-| id          | uuid (PK) | Unique opinion ID    |
-| text        | text      | The opinion text     |
-| created_at  | timestamp | When it was created  |
+| Column       | Type            | Description                              |
+|-------------|-----------------|------------------------------------------|
+| id          | uuid (PK)       | Unique opinion ID                        |
+| text        | text            | The opinion text                         |
+| explanation | text (nullable) | Optional explanation, set at creation    |
+| created_at  | timestamp       | When it was created                      |
 
 ### `pairs`
 | Column        | Type              | Description           |

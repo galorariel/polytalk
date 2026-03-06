@@ -13,6 +13,7 @@ import { supabase } from "../lib/supabase";
 export default function OpposeModal({ visible, onDismiss, opposingOpinion }) {
   const theme = useTheme();
   const [text, setText] = useState("");
+  const [explanation, setExplanation] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
   const handleSubmit = async () => {
@@ -24,7 +25,10 @@ export default function OpposeModal({ visible, onDismiss, opposingOpinion }) {
     // Create the new opinion
     const { data: newOpinion, error: opinionError } = await supabase
       .from("opinions")
-      .insert({ text: trimmed })
+      .insert({
+        text: trimmed,
+        explanation: explanation.trim() || null,
+      })
       .select("id")
       .single();
 
@@ -46,6 +50,7 @@ export default function OpposeModal({ visible, onDismiss, opposingOpinion }) {
 
     setSubmitting(false);
     setText("");
+    setExplanation("");
     onDismiss();
   };
 
@@ -111,6 +116,28 @@ export default function OpposeModal({ visible, onDismiss, opposingOpinion }) {
             }}
           >
             {text.length}/200
+          </Text>
+
+          <TextInput
+            mode="outlined"
+            placeholder="Add an explanation (optional)..."
+            value={explanation}
+            onChangeText={setExplanation}
+            multiline
+            numberOfLines={2}
+            style={styles.input}
+            maxLength={300}
+          />
+
+          <Text
+            variant="labelSmall"
+            style={{
+              color: theme.colors.onSurfaceVariant,
+              textAlign: "right",
+              marginBottom: 12,
+            }}
+          >
+            {explanation.length}/300
           </Text>
 
           <View style={styles.buttons}>

@@ -35,6 +35,16 @@ Note: Supabase CLI was not set up — migrations were run manually via SQL Edito
 - [x] Submit new opinion + create new pair in Supabase
 - [x] New pairs appear in the feed (via random fetch on next scroll)
 
+## Phase 3.5 - Explanations [COMPLETE]
+**Goal:** Optional explanations for opinions
+
+- [x] Migration: add `explanation` column to `opinions` table (`002_add_explanation.sql`)
+- [x] Update seed data with explanations for some opinions (mix of with/without)
+- [x] "Explain" button UI under each opinion (next to Oppose)
+- [x] ExplainModal showing the explanation or "No explanation"
+- [x] Optional explanation input in OpposeModal (300 char limit)
+- [x] Fetch query updated to include explanation field
+
 ## Phase 4 - Bias Rating
 **Goal:** Local bias tracking and display
 

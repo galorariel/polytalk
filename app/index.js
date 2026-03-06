@@ -26,8 +26,8 @@ export default function FeedScreen() {
       .select(
         `
         id,
-        opinion_a:opinion_a_id (id, text),
-        opinion_b:opinion_b_id (id, text)
+        opinion_a:opinion_a_id (id, text, explanation),
+        opinion_b:opinion_b_id (id, text, explanation)
       `
       )
       .order("created_at", { ascending: false })

@@ -3,6 +3,7 @@ import { View, Dimensions, StyleSheet, Pressable } from "react-native";
 import { Text, Button, useTheme } from "react-native-paper";
 import { supabase } from "../lib/supabase";
 import OpposeModal from "./OpposeModal";
+import ExplainModal from "./ExplainModal";
 
 const { height: SCREEN_HEIGHT } = Dimensions.get("window");
 
@@ -11,6 +12,7 @@ export default function OpinionCard({ pair }) {
   const [picked, setPicked] = useState(null);
   const [counts, setCounts] = useState({ a: 0, b: 0 });
   const [opposeTarget, setOpposeTarget] = useState(null);
+  const [explainTarget, setExplainTarget] = useState(null);
 
   const handlePick = async (opinionId) => {
     if (picked) return;
@@ -87,15 +89,26 @@ export default function OpinionCard({ pair }) {
             </Text>
           )}
         </Pressable>
-        <Button
-          mode="text"
-          compact
-          onPress={() => setOpposeTarget(pair.opinion_a)}
-          labelStyle={styles.opposeLabel}
-          textColor={theme.colors.onSurfaceVariant}
-        >
-          Oppose
-        </Button>
+        <View style={styles.buttonRow}>
+          <Button
+            mode="text"
+            compact
+            onPress={() => setOpposeTarget(pair.opinion_a)}
+            labelStyle={styles.actionLabel}
+            textColor={theme.colors.onSurfaceVariant}
+          >
+            Oppose
+          </Button>
+          <Button
+            mode="text"
+            compact
+            onPress={() => setExplainTarget(pair.opinion_a)}
+            labelStyle={styles.actionLabel}
+            textColor={theme.colors.onSurfaceVariant}
+          >
+            Explain
+          </Button>
+        </View>
       </View>
 
       <Text
@@ -135,21 +148,37 @@ export default function OpinionCard({ pair }) {
             </Text>
           )}
         </Pressable>
-        <Button
-          mode="text"
-          compact
-          onPress={() => setOpposeTarget(pair.opinion_b)}
-          labelStyle={styles.opposeLabel}
-          textColor={theme.colors.onSurfaceVariant}
-        >
-          Oppose
-        </Button>
+        <View style={styles.buttonRow}>
+          <Button
+            mode="text"
+            compact
+            onPress={() => setOpposeTarget(pair.opinion_b)}
+            labelStyle={styles.actionLabel}
+            textColor={theme.colors.onSurfaceVariant}
+          >
+            Oppose
+          </Button>
+          <Button
+            mode="text"
+            compact
+            onPress={() => setExplainTarget(pair.opinion_b)}
+            labelStyle={styles.actionLabel}
+            textColor={theme.colors.onSurfaceVariant}
+          >
+            Explain
+          </Button>
+        </View>
       </View>
 
       <OpposeModal
         visible={!!opposeTarget}
         onDismiss={() => setOpposeTarget(null)}
         opposingOpinion={opposeTarget}
+      />
+      <ExplainModal
+        visible={!!explainTarget}
+        onDismiss={() => setExplainTarget(null)}
+        opinion={explainTarget}
       />
     </View>
   );
@@ -188,7 +217,11 @@ const styles = StyleSheet.create({
     marginTop: 12,
     fontWeight: "bold",
   },
-  opposeLabel: {
+  buttonRow: {
+    flexDirection: "row",
+    gap: 8,
+  },
+  actionLabel: {
     fontSize: 12,
     textTransform: "uppercase",
     letterSpacing: 1,
