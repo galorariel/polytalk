@@ -2,6 +2,7 @@ import { useState } from "react";
 import { View, Dimensions, StyleSheet, Pressable } from "react-native";
 import { Text, Button, useTheme } from "react-native-paper";
 import { supabase } from "../lib/supabase";
+import { recordPick } from "../lib/biasStorage";
 import OpposeModal from "./OpposeModal";
 import ExplainModal from "./ExplainModal";
 
@@ -38,6 +39,11 @@ export default function OpinionCard({ pair }) {
         (v) => v.picked_opinion_id === pair.opinion_b.id
       ).length;
       setCounts({ a: aCount, b: bCount });
+
+      const userPickedA = opinionId === pair.opinion_a.id;
+      const userCount = userPickedA ? aCount : bCount;
+      const otherCount = userPickedA ? bCount : aCount;
+      await recordPick(userCount >= otherCount);
     }
   };
 

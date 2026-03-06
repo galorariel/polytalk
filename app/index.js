@@ -6,8 +6,10 @@ import {
   StyleSheet,
   ActivityIndicator,
 } from "react-native";
-import { Text, useTheme } from "react-native-paper";
+import { Text, IconButton, useTheme } from "react-native-paper";
 import { StatusBar } from "expo-status-bar";
+import { useRouter } from "expo-router";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import OpinionCard from "../components/OpinionCard";
 import { supabase } from "../lib/supabase";
 
@@ -16,6 +18,8 @@ const BATCH_SIZE = 5;
 
 export default function FeedScreen() {
   const theme = useTheme();
+  const router = useRouter();
+  const insets = useSafeAreaInsets();
   const [pairs, setPairs] = useState([]);
   const [loading, setLoading] = useState(true);
   const seenIds = useRef(new Set());
@@ -115,6 +119,14 @@ export default function FeedScreen() {
           index,
         })}
       />
+      <View pointerEvents="box-none" style={[styles.statsOverlay, { top: insets.top + 4 }]}>
+        <IconButton
+          icon="chart-arc"
+          iconColor={theme.colors.onBackground}
+          size={28}
+          onPress={() => router.push("/stats")}
+        />
+      </View>
     </View>
   );
 }
@@ -126,5 +138,10 @@ const styles = StyleSheet.create({
   center: {
     justifyContent: "center",
     alignItems: "center",
+  },
+  statsOverlay: {
+    position: "absolute",
+    right: 8,
+    alignItems: "flex-end",
   },
 });
