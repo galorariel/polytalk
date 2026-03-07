@@ -19,3 +19,11 @@
 - Share opinion pairs externally
 - Comments/discussion per opinion pair
 - Follow topics or users
+
+## UI Polish
+**Goal:** Animations and visual refinements
+
+- Animate percentage reveal (progress bar + count up)
+- General card styling and transitions
+- Scroll transition effects
+- Loading states and empty states polish

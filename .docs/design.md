@@ -37,7 +37,7 @@ A TikTok-style mobile app where users scroll through pairs of opposing opinions,
 - High % = tends to agree with the crowd
 - Low % = independent thinker
 
-### Map View (Phase 5)
+### Map View
 - Geographic distribution of votes per pair shown on an interactive map
 - Uses `expo-location` with lazy foreground permission request (on first vote)
 - Each vote stores lat/lng in Supabase (graceful fallback if permission denied)
@@ -70,9 +70,9 @@ A TikTok-style mobile app where users scroll through pairs of opposing opinions,
 | id               | uuid (PK)         | Unique vote ID                 |
 | pair_id          | uuid FK pairs     | Which pair was voted on        |
 | picked_opinion_id| uuid FK opinions  | Which opinion was picked       |
-| city             | text (nullable)   | City name (Phase 5)           |
-| lat              | float (nullable)  | Latitude (Phase 5)            |
-| lng              | float (nullable)  | Longitude (Phase 5)           |
+| city             | text (nullable)   | City name           |
+| lat              | float (nullable)  | Latitude            |
+| lng              | float (nullable)  | Longitude           |
 | created_at       | timestamp         | When the vote was cast         |
 
 ### Client-side Storage
