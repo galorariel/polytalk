@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { View, StyleSheet, ActivityIndicator, Platform } from "react-native";
+import { View, StyleSheet, ActivityIndicator } from "react-native";
 import {
   Text,
   IconButton,
@@ -8,15 +8,7 @@ import {
 } from "react-native-paper";
 import { useRouter, useLocalSearchParams } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-
-let MapView, Marker, Heatmap, PROVIDER_GOOGLE;
-if (Platform.OS !== "web") {
-  const Maps = require("react-native-maps");
-  MapView = Maps.default;
-  Marker = Maps.Marker;
-  Heatmap = Maps.Heatmap;
-  PROVIDER_GOOGLE = Maps.PROVIDER_GOOGLE;
-}
+import MapView, { Marker, Heatmap, PROVIDER_GOOGLE } from "react-native-maps";
 import { supabase } from "../lib/supabase";
 
 const OPINION_A_COLOR = "#BB86FC";
@@ -76,16 +68,7 @@ export default function MapScreen() {
         { backgroundColor: theme.colors.background },
       ]}
     >
-      {Platform.OS === "web" ? (
-        <View style={styles.center}>
-          <Text
-            variant="bodyLarge"
-            style={{ color: theme.colors.onSurfaceVariant }}
-          >
-            Map view is only available on mobile.
-          </Text>
-        </View>
-      ) : loading ? (
+      {loading ? (
         <View style={styles.center}>
           <ActivityIndicator size="large" color={theme.colors.primary} />
         </View>
