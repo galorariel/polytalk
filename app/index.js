@@ -47,7 +47,27 @@ export default function FeedScreen() {
     const batch = shuffled.slice(0, BATCH_SIZE);
 
     batch.forEach((p) => seenIds.current.add(p.id));
-    return batch;
+
+    // Pre-fetch vote counts for each pair
+    const pairsWithCounts = await Promise.all(
+      batch.map(async (p) => {
+        const { data } = await supabase
+          .from("votes")
+          .select("picked_opinion_id")
+          .eq("pair_id", p.id);
+
+        const aCount = data
+          ? data.filter((v) => v.picked_opinion_id === p.opinion_a.id).length
+          : 0;
+        const bCount = data
+          ? data.filter((v) => v.picked_opinion_id === p.opinion_b.id).length
+          : 0;
+
+        return { ...p, prefetchedCounts: { a: aCount, b: bCount } };
+      })
+    );
+
+    return pairsWithCounts;
   }, []);
 
   const loadInitial = useCallback(async () => {

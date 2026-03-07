@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { View, StyleSheet, ActivityIndicator } from "react-native";
+import { View, StyleSheet, ActivityIndicator, Platform } from "react-native";
 import {
   Text,
   IconButton,
@@ -8,7 +8,15 @@ import {
 } from "react-native-paper";
 import { useRouter, useLocalSearchParams } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import MapView, { Marker, Circle } from "react-native-maps";
+
+let MapView, Marker, Heatmap, PROVIDER_GOOGLE;
+if (Platform.OS !== "web") {
+  const Maps = require("react-native-maps");
+  MapView = Maps.default;
+  Marker = Maps.Marker;
+  Heatmap = Maps.Heatmap;
+  PROVIDER_GOOGLE = Maps.PROVIDER_GOOGLE;
+}
 import { supabase } from "../lib/supabase";
 
 const OPINION_A_COLOR = "#BB86FC";
@@ -55,7 +63,11 @@ export default function MapScreen() {
           longitudeDelta: 100,
         };
 
-  const HEAT_RADIUS = 50000; // meters
+  const heatmapPoints = votes.map((v) => ({
+    latitude: v.lat,
+    longitude: v.lng,
+    weight: 1,
+  }));
 
   return (
     <View
@@ -64,7 +76,16 @@ export default function MapScreen() {
         { backgroundColor: theme.colors.background },
       ]}
     >
-      {loading ? (
+      {Platform.OS === "web" ? (
+        <View style={styles.center}>
+          <Text
+            variant="bodyLarge"
+            style={{ color: theme.colors.onSurfaceVariant }}
+          >
+            Map view is only available on mobile.
+          </Text>
+        </View>
+      ) : loading ? (
         <View style={styles.center}>
           <ActivityIndicator size="large" color={theme.colors.primary} />
         </View>
@@ -79,6 +100,7 @@ export default function MapScreen() {
         </View>
       ) : (
         <MapView
+          provider={PROVIDER_GOOGLE}
           style={StyleSheet.absoluteFill}
           initialRegion={initialRegion}
           clusterColor={theme.colors.primary}
@@ -94,24 +116,18 @@ export default function MapScreen() {
                 />
               );
             })}
-          {mode === "heatmap" &&
-            votes.map((v, i) => {
-              const isA = v.picked_opinion_id === opinionAId;
-              return (
-                <Circle
-                  key={i}
-                  center={{ latitude: v.lat, longitude: v.lng }}
-                  radius={HEAT_RADIUS}
-                  fillColor={
-                    isA ? "rgba(187,134,252,0.25)" : "rgba(3,218,198,0.25)"
-                  }
-                  strokeColor={
-                    isA ? "rgba(187,134,252,0.4)" : "rgba(3,218,198,0.4)"
-                  }
-                  strokeWidth={1}
-                />
-              );
-            })}
+          {mode === "heatmap" && heatmapPoints.length > 0 && (
+            <Heatmap
+              points={heatmapPoints}
+              radius={30}
+              opacity={0.7}
+              gradient={{
+                colors: ["#03DAC6", "#7CB8E4", "#BB86FC", "#9B6FD9", "#6200EE"],
+                startPoints: [0.05, 0.2, 0.4, 0.7, 1.0],
+                colorMapSize: 256,
+              }}
+            />
+          )}
         </MapView>
       )}
 

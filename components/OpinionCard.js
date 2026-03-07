@@ -14,49 +14,34 @@ export default function OpinionCard({ pair }) {
   const theme = useTheme();
   const router = useRouter();
   const [picked, setPicked] = useState(null);
-  const [counts, setCounts] = useState({ a: 0, b: 0 });
   const [opposeTarget, setOpposeTarget] = useState(null);
   const [explainTarget, setExplainTarget] = useState(null);
 
-  const handlePick = async (opinionId) => {
-    if (picked) return;
-    setPicked(opinionId);
-
-    // Get location (lazy permission request on first vote)
-    const loc = await getLocation();
-
-    // Record vote
-    await supabase.from("votes").insert({
-      pair_id: pair.id,
-      picked_opinion_id: opinionId,
-      ...(loc && { lat: loc.lat, lng: loc.lng }),
-    });
-
-    // Fetch updated counts
-    const { data } = await supabase
-      .from("votes")
-      .select("picked_opinion_id")
-      .eq("pair_id", pair.id);
-
-    if (data) {
-      const aCount = data.filter(
-        (v) => v.picked_opinion_id === pair.opinion_a.id
-      ).length;
-      const bCount = data.filter(
-        (v) => v.picked_opinion_id === pair.opinion_b.id
-      ).length;
-      setCounts({ a: aCount, b: bCount });
-
-      const userPickedA = opinionId === pair.opinion_a.id;
-      const userCount = userPickedA ? aCount : bCount;
-      const otherCount = userPickedA ? bCount : aCount;
-      await recordPick(userCount >= otherCount);
-    }
-  };
-
+  const counts = pair.prefetchedCounts || { a: 0, b: 0 };
   const total = counts.a + counts.b;
   const pctA = total > 0 ? Math.round((counts.a / total) * 100) : 0;
   const pctB = total > 0 ? Math.round((counts.b / total) * 100) : 0;
+
+  const handlePick = (opinionId) => {
+    if (picked) return;
+    setPicked(opinionId);
+
+    // Determine majority from pre-fetched counts (before user's vote)
+    const userPickedA = opinionId === pair.opinion_a.id;
+    const userCount = userPickedA ? counts.a : counts.b;
+    const otherCount = userPickedA ? counts.b : counts.a;
+    recordPick(userCount >= otherCount);
+
+    // Fire vote + location in background
+    (async () => {
+      const loc = await getLocation();
+      await supabase.from("votes").insert({
+        pair_id: pair.id,
+        picked_opinion_id: opinionId,
+        ...(loc && { lat: loc.lat, lng: loc.lng }),
+      });
+    })();
+  };
 
   return (
     <View

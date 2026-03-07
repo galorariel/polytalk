@@ -27,9 +27,9 @@ export default function BiasGauge({ score }) {
       <Svg width={SIZE} height={SIZE / 2 + STROKE_WIDTH}>
         <Defs>
           <LinearGradient id="gaugeGrad" x1="0" y1="0" x2="1" y2="0">
-            <Stop offset="0" stopColor="#D1B3FF" />
-            <Stop offset="0.5" stopColor="#9B59B6" />
-            <Stop offset="1" stopColor="#E74C3C" />
+            <Stop offset="0" stopColor="#03DAC6" />
+            <Stop offset="0.5" stopColor="#BB86FC" />
+            <Stop offset="1" stopColor="#6200EE" />
           </LinearGradient>
         </Defs>
         <Path
