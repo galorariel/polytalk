@@ -10,7 +10,7 @@ import {
 } from "react-native-paper";
 import { supabase } from "../lib/supabase";
 
-export default function OpposeModal({ visible, onDismiss, opposingOpinion }) {
+export default function OpposeModal({ visible, onDismiss, opposingOpinion, onSubmitSuccess }) {
   const theme = useTheme();
   const [text, setText] = useState("");
   const [explanation, setExplanation] = useState("");
@@ -51,6 +51,7 @@ export default function OpposeModal({ visible, onDismiss, opposingOpinion }) {
     setSubmitting(false);
     setText("");
     setExplanation("");
+    onSubmitSuccess?.();
     onDismiss();
   };
 

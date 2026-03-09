@@ -1,5 +1,6 @@
 import { Stack } from "expo-router";
 import { PaperProvider, MD3DarkTheme } from "react-native-paper";
+import { XpProvider } from "../context/XpContext";
 
 const theme = {
   ...MD3DarkTheme,
@@ -16,11 +17,13 @@ const theme = {
 export default function RootLayout() {
   return (
     <PaperProvider theme={theme}>
-      <Stack
-        screenOptions={{
-          headerShown: false,
-        }}
-      />
+      <XpProvider>
+        <Stack
+          screenOptions={{
+            headerShown: false,
+          }}
+        />
+      </XpProvider>
     </PaperProvider>
   );
 }

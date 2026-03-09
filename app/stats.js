@@ -6,6 +6,8 @@ import { useFocusEffect } from "@react-navigation/native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import BiasGauge from "../components/BiasGauge";
 import { getBiasStats } from "../lib/biasStorage";
+import { useXp } from "../context/XpContext";
+import { getStreakMultiplier } from "../lib/xpStorage";
 
 function getLabel(score) {
   if (score <= 30) return "Independent Thinker";
@@ -17,6 +19,7 @@ export default function StatsScreen() {
   const theme = useTheme();
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  const { totalXp, streakCount, highestSpree } = useXp();
   const [stats, setStats] = useState({ totalPicks: 0, majorityPicks: 0 });
 
   useFocusEffect(
@@ -90,6 +93,23 @@ export default function StatsScreen() {
               {stats.totalPicks} times
             </Text>
           </View>
+
+          <View style={styles.xpSection}>
+            <View style={styles.xpDivider} />
+            <Text variant="titleMedium" style={{ color: "#FFD700", fontWeight: "bold" }}>
+              {totalXp} XP
+            </Text>
+            {streakCount > 0 && (
+              <Text variant="bodyMedium" style={{ color: theme.colors.onSurfaceVariant }}>
+                {streakCount} day streak (x{getStreakMultiplier(streakCount)} multiplier)
+              </Text>
+            )}
+            {highestSpree > 0 && (
+              <Text variant="bodyMedium" style={{ color: theme.colors.onSurfaceVariant }}>
+                Highest spree: {highestSpree} votes
+              </Text>
+            )}
+          </View>
         </View>
       )}
     </View>
@@ -127,5 +147,16 @@ const styles = StyleSheet.create({
     marginTop: 24,
     gap: 4,
     alignItems: "center",
+  },
+  xpSection: {
+    marginTop: 32,
+    alignItems: "center",
+    gap: 4,
+  },
+  xpDivider: {
+    width: 60,
+    height: 1,
+    backgroundColor: "#333",
+    marginBottom: 12,
   },
 });

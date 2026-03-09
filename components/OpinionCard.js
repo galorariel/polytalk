@@ -5,6 +5,7 @@ import { useRouter } from "expo-router";
 import { supabase } from "../lib/supabase";
 import { recordPick } from "../lib/biasStorage";
 import { getLocation } from "../lib/location";
+import { useXp } from "../context/XpContext";
 import OpposeModal from "./OpposeModal";
 import ExplainModal from "./ExplainModal";
 
@@ -13,6 +14,7 @@ const { height: SCREEN_HEIGHT } = Dimensions.get("window");
 export default function OpinionCard({ pair }) {
   const theme = useTheme();
   const router = useRouter();
+  const { awardVoteXp, awardBonusXp } = useXp();
   const [picked, setPicked] = useState(null);
   const [opposeTarget, setOpposeTarget] = useState(null);
   const [explainTarget, setExplainTarget] = useState(null);
@@ -31,6 +33,7 @@ export default function OpinionCard({ pair }) {
     const userCount = userPickedA ? counts.a : counts.b;
     const otherCount = userPickedA ? counts.b : counts.a;
     recordPick(userCount >= otherCount);
+    awardVoteXp();
 
     // Fire vote + location in background
     (async () => {
@@ -173,12 +176,13 @@ export default function OpinionCard({ pair }) {
           mode="text"
           compact
           icon="map-marker"
-          onPress={() =>
+          onPress={() => {
+            awardBonusXp("map");
             router.push({
               pathname: "/map",
               params: { pairId: pair.id, opinionAId: pair.opinion_a.id },
-            })
-          }
+            });
+          }}
           labelStyle={styles.actionLabel}
           textColor={theme.colors.onSurfaceVariant}
         >
@@ -190,11 +194,13 @@ export default function OpinionCard({ pair }) {
         visible={!!opposeTarget}
         onDismiss={() => setOpposeTarget(null)}
         opposingOpinion={opposeTarget}
+        onSubmitSuccess={() => awardBonusXp("oppose")}
       />
       <ExplainModal
         visible={!!explainTarget}
         onDismiss={() => setExplainTarget(null)}
         opinion={explainTarget}
+        onRead={() => awardBonusXp("explanation")}
       />
     </View>
   );

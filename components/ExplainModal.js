@@ -1,8 +1,20 @@
+import { useEffect, useRef } from "react";
 import { View, StyleSheet } from "react-native";
 import { Modal, Portal, Text, Button, useTheme } from "react-native-paper";
 
-export default function ExplainModal({ visible, onDismiss, opinion }) {
+export default function ExplainModal({ visible, onDismiss, opinion, onRead }) {
   const theme = useTheme();
+  const awarded = useRef(false);
+
+  useEffect(() => {
+    if (visible && !awarded.current) {
+      awarded.current = true;
+      onRead?.();
+    }
+    if (!visible) {
+      awarded.current = false;
+    }
+  }, [visible, onRead]);
 
   return (
     <Portal>

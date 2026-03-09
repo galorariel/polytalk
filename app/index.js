@@ -6,23 +6,42 @@ import {
   StyleSheet,
   ActivityIndicator,
 } from "react-native";
-import { Text, IconButton, useTheme } from "react-native-paper";
+import { Text, useTheme } from "react-native-paper";
 import { StatusBar } from "expo-status-bar";
-import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import OpinionCard from "../components/OpinionCard";
+import ChestCard from "../components/ChestCard";
+import XpTopBar from "../components/XpTopBar";
+import PowerupBanner from "../components/PowerupBanner";
+import XpFloater from "../components/XpFloater";
+import SpreeToast from "../components/SpreeToast";
+import { useXp } from "../context/XpContext";
+import { shouldInsertChest } from "../lib/xpEngine";
 import { supabase } from "../lib/supabase";
 
 const { height: SCREEN_HEIGHT } = Dimensions.get("window");
 const BATCH_SIZE = 5;
 
+function injectChests(items, luckyActive) {
+  const result = [];
+  for (const item of items) {
+    result.push(item);
+    if (shouldInsertChest(luckyActive)) {
+      result.push({ id: `chest-${Date.now()}-${Math.random()}`, type: "chest" });
+    }
+  }
+  return result;
+}
+
 export default function FeedScreen() {
   const theme = useTheme();
-  const router = useRouter();
   const insets = useSafeAreaInsets();
+  const { activePowerups } = useXp();
   const [pairs, setPairs] = useState([]);
   const [loading, setLoading] = useState(true);
   const seenIds = useRef(new Set());
+
+  const luckyActive = activePowerups.some((p) => p.type === "lucky");
 
   const fetchPairs = useCallback(async () => {
     const { data, error } = await supabase
@@ -73,16 +92,16 @@ export default function FeedScreen() {
   const loadInitial = useCallback(async () => {
     setLoading(true);
     const batch = await fetchPairs();
-    setPairs(batch);
+    setPairs(injectChests(batch, luckyActive));
     setLoading(false);
-  }, [fetchPairs]);
+  }, [fetchPairs, luckyActive]);
 
   const loadMore = useCallback(async () => {
     const batch = await fetchPairs();
     if (batch.length > 0) {
-      setPairs((prev) => [...prev, ...batch]);
+      setPairs((prev) => [...prev, ...injectChests(batch, luckyActive)]);
     }
-  }, [fetchPairs]);
+  }, [fetchPairs, luckyActive]);
 
   useEffect(() => {
     loadInitial();
@@ -126,7 +145,13 @@ export default function FeedScreen() {
       <FlatList
         data={pairs}
         keyExtractor={(item) => item.id}
-        renderItem={({ item }) => <OpinionCard pair={item} />}
+        renderItem={({ item }) =>
+          item.type === "chest" ? (
+            <ChestCard />
+          ) : (
+            <OpinionCard pair={item} />
+          )
+        }
         pagingEnabled
         showsVerticalScrollIndicator={false}
         snapToInterval={SCREEN_HEIGHT}
@@ -139,13 +164,11 @@ export default function FeedScreen() {
           index,
         })}
       />
-      <View pointerEvents="box-none" style={[styles.statsOverlay, { top: insets.top + 4 }]}>
-        <IconButton
-          icon="chart-arc"
-          iconColor={theme.colors.onBackground}
-          size={28}
-          onPress={() => router.push("/stats")}
-        />
+      <View pointerEvents="box-none" style={[styles.overlay, { top: insets.top + 4 }]}>
+        <XpTopBar />
+        <PowerupBanner />
+        <XpFloater />
+        <SpreeToast />
       </View>
     </View>
   );
@@ -159,9 +182,9 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
   },
-  statsOverlay: {
+  overlay: {
     position: "absolute",
-    right: 8,
-    alignItems: "flex-end",
+    left: 0,
+    right: 0,
   },
 });
