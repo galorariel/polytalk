@@ -10,9 +10,10 @@ import { useRouter, useLocalSearchParams } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import MapView, { Marker, Heatmap, PROVIDER_GOOGLE } from "react-native-maps";
 import { supabase } from "../lib/supabase";
+import palette from "../theme/palette";
 
-const OPINION_A_COLOR = "#BB86FC";
-const OPINION_B_COLOR = "#03DAC6";
+const OPINION_A_COLOR = palette.primary;
+const OPINION_B_COLOR = palette.secondary;
 
 export default function MapScreen() {
   const theme = useTheme();
@@ -105,7 +106,7 @@ export default function MapScreen() {
               radius={30}
               opacity={0.7}
               gradient={{
-                colors: ["#03DAC6", "#7CB8E4", "#BB86FC", "#9B6FD9", "#6200EE"],
+                colors: palette.heatmap,
                 startPoints: [0.05, 0.2, 0.4, 0.7, 1.0],
                 colorMapSize: 256,
               }}
@@ -187,7 +188,7 @@ export default function MapScreen() {
                 />
                 <Text
                   variant="labelSmall"
-                  style={{ color: "#fff" }}
+                  style={{ color: palette.white }}
                 >
                   Opinion A
                 </Text>
@@ -201,7 +202,7 @@ export default function MapScreen() {
                 />
                 <Text
                   variant="labelSmall"
-                  style={{ color: "#fff" }}
+                  style={{ color: palette.white }}
                 >
                   Opinion B
                 </Text>
@@ -233,13 +234,13 @@ const styles = StyleSheet.create({
     paddingRight: 8,
   },
   backButton: {
-    backgroundColor: "rgba(0,0,0,0.4)",
+    backgroundColor: palette.overlayLight,
     borderRadius: 20,
   },
   title: {
-    color: "#fff",
+    color: palette.white,
     fontWeight: "bold",
-    textShadowColor: "rgba(0,0,0,0.6)",
+    textShadowColor: palette.textShadow,
     textShadowOffset: { width: 0, height: 1 },
     textShadowRadius: 4,
   },
@@ -255,7 +256,7 @@ const styles = StyleSheet.create({
   legend: {
     flexDirection: "row",
     gap: 16,
-    backgroundColor: "rgba(0,0,0,0.5)",
+    backgroundColor: palette.overlay,
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 8,

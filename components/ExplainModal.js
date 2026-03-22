@@ -9,6 +9,7 @@ export default function ExplainModal({ visible, onDismiss, opinion }) {
       <Modal
         visible={visible}
         onDismiss={onDismiss}
+        style={{ backgroundColor: "rgba(0,0,0,0.7)" }}
         contentContainerStyle={[
           styles.modal,
           { backgroundColor: theme.colors.surface },

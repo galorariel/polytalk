@@ -1,6 +1,7 @@
 import { View, StyleSheet } from "react-native";
 import { Text } from "react-native-paper";
 import Svg, { Defs, LinearGradient, Stop, Path, Line, Circle } from "react-native-svg";
+import palette from "../theme/palette";
 
 const SIZE = 240;
 const STROKE_WIDTH = 18;
@@ -27,9 +28,9 @@ export default function BiasGauge({ score }) {
       <Svg width={SIZE} height={SIZE / 2 + STROKE_WIDTH}>
         <Defs>
           <LinearGradient id="gaugeGrad" x1="0" y1="0" x2="1" y2="0">
-            <Stop offset="0" stopColor="#03DAC6" />
-            <Stop offset="0.5" stopColor="#BB86FC" />
-            <Stop offset="1" stopColor="#6200EE" />
+            <Stop offset="0" stopColor={palette.secondary} />
+            <Stop offset="0.5" stopColor={palette.accent} />
+            <Stop offset="1" stopColor={palette.primary} />
           </LinearGradient>
         </Defs>
         <Path
@@ -44,11 +45,11 @@ export default function BiasGauge({ score }) {
           y1={CENTER_Y}
           x2={needleEndX}
           y2={needleEndY}
-          stroke="#FFFFFF"
+          stroke={palette.white}
           strokeWidth={3}
           strokeLinecap="round"
         />
-        <Circle cx={CENTER_X} cy={CENTER_Y} r={6} fill="#FFFFFF" />
+        <Circle cx={CENTER_X} cy={CENTER_Y} r={6} fill={palette.white} />
       </Svg>
       <View style={styles.labels}>
         <Text variant="labelSmall" style={styles.label}>
@@ -73,6 +74,6 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   label: {
-    color: "#999",
+    color: palette.textMuted,
   },
 });

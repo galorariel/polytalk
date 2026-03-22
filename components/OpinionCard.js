@@ -179,7 +179,7 @@ export default function OpinionCard({ pair }) {
               params: { pairId: pair.id, opinionAId: pair.opinion_a.id },
             })
           }
-          labelStyle={styles.actionLabel}
+          labelStyle={styles.vsLabel}
           textColor={theme.colors.onSurfaceVariant}
         >
           Map

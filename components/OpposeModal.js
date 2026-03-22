@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { View, StyleSheet, KeyboardAvoidingView, Platform } from "react-native";
+import { View, StyleSheet, ScrollView } from "react-native";
 import {
   Modal,
   Portal,
@@ -59,14 +59,13 @@ export default function OpposeModal({ visible, onDismiss, opposingOpinion }) {
       <Modal
         visible={visible}
         onDismiss={onDismiss}
+        style={{ backgroundColor: "rgba(0,0,0,0.7)" }}
         contentContainerStyle={[
           styles.modal,
           { backgroundColor: theme.colors.surface },
         ]}
       >
-        <KeyboardAvoidingView
-          behavior={Platform.OS === "ios" ? "padding" : undefined}
-        >
+        <ScrollView keyboardShouldPersistTaps="handled" bounces={false}>
           <Text
             variant="titleMedium"
             style={{ color: theme.colors.onSurface, marginBottom: 8 }}
@@ -153,7 +152,7 @@ export default function OpposeModal({ visible, onDismiss, opposingOpinion }) {
               Submit
             </Button>
           </View>
-        </KeyboardAvoidingView>
+        </ScrollView>
       </Modal>
     </Portal>
   );
@@ -161,7 +160,9 @@ export default function OpposeModal({ visible, onDismiss, opposingOpinion }) {
 
 const styles = StyleSheet.create({
   modal: {
-    margin: 24,
+    marginHorizontal: 24,
+    marginTop: 60,
+    marginBottom: "auto",
     padding: 24,
     borderRadius: 16,
   },

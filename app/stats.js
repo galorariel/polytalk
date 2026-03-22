@@ -6,6 +6,7 @@ import { useFocusEffect } from "@react-navigation/native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import BiasGauge from "../components/BiasGauge";
 import { getBiasStats } from "../lib/biasStorage";
+import palette from "../theme/palette";
 
 function getLabel(score) {
   if (score <= 30) return "Independent Thinker";
@@ -64,7 +65,7 @@ export default function StatsScreen() {
 
           <Text
             variant="displaySmall"
-            style={[styles.score, { color: theme.colors.primary }]}
+            style={[styles.score, { color: palette.biasScore }]}
           >
             {score}%
           </Text>
