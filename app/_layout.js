@@ -3,6 +3,7 @@ import { ActivityIndicator, View } from "react-native";
 import { PaperProvider, MD3DarkTheme } from "react-native-paper";
 import { useFonts } from "expo-font";
 import palette from "../theme/palette";
+import { XpProvider } from "../context/XpContext";
 
 const FONT_FAMILY = "WDXLLubrifontSC";
 
@@ -58,11 +59,13 @@ export default function RootLayout() {
 
   return (
     <PaperProvider theme={theme}>
-      <Stack
-        screenOptions={{
-          headerShown: false,
-        }}
-      />
+      <XpProvider>
+        <Stack
+          screenOptions={{
+            headerShown: false,
+          }}
+        />
+      </XpProvider>
     </PaperProvider>
   );
 }

@@ -5,6 +5,7 @@ import { useRouter } from "expo-router";
 import { supabase } from "../lib/supabase";
 import { recordPick } from "../lib/biasStorage";
 import { getLocation } from "../lib/location";
+import { useXp } from "../context/XpContext";
 import OpposeModal from "./OpposeModal";
 import ExplainModal from "./ExplainModal";
 
@@ -13,6 +14,7 @@ const { height: SCREEN_HEIGHT } = Dimensions.get("window");
 export default function OpinionCard({ pair }) {
   const theme = useTheme();
   const router = useRouter();
+  const { awardVoteXp, awardBonusXp } = useXp();
   const [picked, setPicked] = useState(null);
   const [opposeTarget, setOpposeTarget] = useState(null);
   const [explainTarget, setExplainTarget] = useState(null);
@@ -25,6 +27,7 @@ export default function OpinionCard({ pair }) {
   const handlePick = (opinionId) => {
     if (picked) return;
     setPicked(opinionId);
+    awardVoteXp();
 
     // Determine majority from pre-fetched counts (before user's vote)
     const userPickedA = opinionId === pair.opinion_a.id;
@@ -91,7 +94,10 @@ export default function OpinionCard({ pair }) {
           <Button
             mode="text"
             compact
-            onPress={() => setOpposeTarget(pair.opinion_a)}
+            onPress={() => {
+              setOpposeTarget(pair.opinion_a);
+              awardBonusXp("oppose");
+            }}
             labelStyle={styles.actionLabel}
             textColor={theme.colors.onSurfaceVariant}
           >
@@ -100,7 +106,10 @@ export default function OpinionCard({ pair }) {
           <Button
             mode="text"
             compact
-            onPress={() => setExplainTarget(pair.opinion_a)}
+            onPress={() => {
+              setExplainTarget(pair.opinion_a);
+              awardBonusXp("explanation");
+            }}
             labelStyle={styles.actionLabel}
             textColor={theme.colors.onSurfaceVariant}
           >
@@ -150,7 +159,10 @@ export default function OpinionCard({ pair }) {
           <Button
             mode="text"
             compact
-            onPress={() => setOpposeTarget(pair.opinion_b)}
+            onPress={() => {
+              setOpposeTarget(pair.opinion_b);
+              awardBonusXp("oppose");
+            }}
             labelStyle={styles.actionLabel}
             textColor={theme.colors.onSurfaceVariant}
           >
@@ -159,7 +171,10 @@ export default function OpinionCard({ pair }) {
           <Button
             mode="text"
             compact
-            onPress={() => setExplainTarget(pair.opinion_b)}
+            onPress={() => {
+              setExplainTarget(pair.opinion_b);
+              awardBonusXp("explanation");
+            }}
             labelStyle={styles.actionLabel}
             textColor={theme.colors.onSurfaceVariant}
           >
@@ -173,12 +188,13 @@ export default function OpinionCard({ pair }) {
           mode="text"
           compact
           icon="map-marker"
-          onPress={() =>
+          onPress={() => {
+            awardBonusXp("map");
             router.push({
               pathname: "/map",
               params: { pairId: pair.id, opinionAId: pair.opinion_a.id },
-            })
-          }
+            });
+          }}
           labelStyle={styles.vsLabel}
           textColor={theme.colors.onSurfaceVariant}
         >
